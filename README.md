@@ -286,19 +286,6 @@ FLUSH PRIVILEGES;
 - Consider partitioning large tables
 - Optimize PostgreSQL for write-heavy workloads
 
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
 ## 📄 License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- Inspired by [Debezium](https://debezium.io/) CDC platform
-- Uses [mysql-replication](https://github.com/julien-duponchelle/python-mysql-replication) for binlog reading
-
-## 📞 Support
-
-For issues and questions, please open an issue on GitHub.
