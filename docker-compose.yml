@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # MySQL source database
+  mysql:
+    image: mysql:8.0
+    container_name: cdc_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: source_db
+      MYSQL_USER: debezium
+      MYSQL_PASSWORD: dbz
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init-mysql.sql:/docker-entrypoint-initdb.d/init.sql
+    command:
+      - --log-bin=mysql-bin
+      - --binlog-format=ROW
+      - --server-id=1
+      - --binlog-row-image=FULL
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL target database
+  postgres:
+    image: postgres:15
+    container_name: cdc_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: target_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-postgres.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # CDC Replicator application
+  cdc-replicator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cdc_replicator
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: debezium
+      MYSQL_PASSWORD: dbz
+      MYSQL_DATABASE: source_db
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DATABASE: target_db
+      LOG_LEVEL: INFO
+      DEBEZIUM_OFFSET_STORAGE_FILE: /tmp/cdc/offsets.dat
+      DEBEZIUM_DATABASE_HISTORY_FILE: /tmp/cdc/dbhistory.dat
+    depends_on:
+      mysql:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    volumes:
+      - cdc_data:/tmp/cdc
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  postgres_data:
+  cdc_data:

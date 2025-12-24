@@ -1,0 +1,21 @@
+# Database drivers
+pymysql==1.1.0
+psycopg2-binary==2.9.9
+mysql-connector-python==8.2.0
+
+# MySQL Binlog Reader (Alternative to Debezium Embedded)
+mysql-replication==0.45
+
+# Debezium Embedded (requires Java) - Optional
+# Note: Debezium Embedded runs on JVM, we'll use PyDebezium or direct subprocess approach
+# JPype1==1.4.1
+
+# Configuration management
+python-dotenv==1.0.0
+PyYAML==6.0.1
+
+# Logging
+structlog==23.2.0
+
+# Utilities
+click==8.1.7
