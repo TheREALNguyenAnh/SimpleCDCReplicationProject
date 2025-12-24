@@ -1,0 +1,27 @@
+mysql:
+  host: ${MYSQL_HOST:localhost}
+  port: ${MYSQL_PORT:3306}
+  user: ${MYSQL_USER:debezium}
+  password: ${MYSQL_PASSWORD:dbz}
+  database: ${MYSQL_DATABASE:source_db}
+
+postgres:
+  host: ${POSTGRES_HOST:localhost}
+  port: ${POSTGRES_PORT:5432}
+  user: ${POSTGRES_USER:postgres}
+  password: ${POSTGRES_PASSWORD:postgres}
+  database: ${POSTGRES_DATABASE:target_db}
+
+debezium:
+  connector_class: io.debezium.connector.mysql.MySqlConnector
+  offset_storage_file_filename: ${DEBEZIUM_OFFSET_STORAGE_FILE:/tmp/offsets.dat}
+  offset_flush_interval_ms: 60000
+  database_history_file_filename: ${DEBEZIUM_DATABASE_HISTORY_FILE:/tmp/dbhistory.dat}
+  database_server_name: ${DEBEZIUM_SERVER_NAME:cdc-server}
+  include_schema_changes: true
+
+application:
+  log_level: ${LOG_LEVEL:INFO}
+  batch_size: ${BATCH_SIZE:100}
+  max_retries: 3
+  retry_delay: 5
